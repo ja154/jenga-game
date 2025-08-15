@@ -5,8 +5,8 @@ import { PropertiesPanel } from './components/PropertiesPanel';
 import { LoadingOverlay } from './components/LoadingOverlay';
 import { Notification } from './components/Notification';
 import { getAIDesignSuggestion } from './services/geminiService';
-import type { CatalogFurniture, PlacedFurniture, Tab, Tool, View, Notification as NotificationType, Position, RoomDimensions } from './types';
-import { CATALOG_FURNITURE, INITIAL_FURNITURE, INITIAL_ROOM_DIMENSIONS } from './constants';
+import type { CatalogFurniture, PlacedFurniture, Tab, Tool, View, Notification as NotificationType, Position, Wall } from './types';
+import { CATALOG_FURNITURE, INITIAL_FURNITURE, INITIAL_WALLS } from './constants';
 
 const useResponsive = () => {
     const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
@@ -26,7 +26,7 @@ const App: React.FC = () => {
     const [notifications, setNotifications] = useState<NotificationType[]>([]);
     const [placedFurniture, setPlacedFurniture] = useState<PlacedFurniture[]>(INITIAL_FURNITURE);
     const [selectedFurnitureId, setSelectedFurnitureId] = useState<number | null>(null);
-    const [roomDimensions, setRoomDimensions] = useState<RoomDimensions>(INITIAL_ROOM_DIMENSIONS);
+    const [walls, setWalls] = useState<Wall[]>(INITIAL_WALLS);
 
     const isMobile = useResponsive();
     const [isSidebarOpen, setIsSidebarOpen] = useState(!isMobile);
@@ -51,7 +51,7 @@ const App: React.FC = () => {
     }, []);
 
     useEffect(() => {
-        showNotification('Welcome to HomeSpace3D! Adjust room dimensions in the right panel.');
+        showNotification('Welcome! Use the Wall tool in 2D view to design your layout.');
     }, [showNotification]);
 
     const handleDrop = (item: CatalogFurniture, position: Position) => {
@@ -76,6 +76,16 @@ const App: React.FC = () => {
         setPlacedFurniture(prev =>
             prev.map(f => (f.id === updatedFurniture.id ? updatedFurniture : f))
         );
+    };
+    
+    const handleAddWall = (start: { x: number, y: number }, end: { x: number, y: number }) => {
+        const newWall: Wall = {
+            id: Date.now(),
+            start,
+            end,
+        };
+        setWalls(prev => [...prev, newWall]);
+        showNotification('Added a new wall.');
     };
 
     const handleDuplicate = () => {
@@ -138,13 +148,15 @@ const App: React.FC = () => {
                 selectedFurnitureId={selectedFurnitureId}
                 onDrop={handleDrop}
                 onSelectFurniture={handleSelectFurniture}
+                onUpdateFurniture={handleUpdateFurniture}
                 onStartRender={startRender}
                 onOpenAIAssistant={openAIAssistant}
                 onUndo={() => showNotification('Undo action')}
                 onRedo={() => showNotification('Redo action')}
                 onToggleSidebar={() => setIsSidebarOpen(o => !o)}
                 onTogglePropertiesPanel={() => setIsPropertiesPanelOpen(o => !o)}
-                roomDimensions={roomDimensions}
+                walls={walls}
+                onAddWall={handleAddWall}
             />
             <PropertiesPanel
                 selectedFurniture={selectedFurniture}
@@ -153,8 +165,6 @@ const App: React.FC = () => {
                 onSave={handleSaveChanges}
                 isOpen={isPropertiesPanelOpen}
                 onClose={() => setIsPropertiesPanelOpen(false)}
-                roomDimensions={roomDimensions}
-                onUpdateRoomDimensions={setRoomDimensions}
             />
 
             <LoadingOverlay isActive={isLoading} />

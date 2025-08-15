@@ -2,7 +2,7 @@ import React from 'react';
 import { Toolbar } from './Toolbar';
 import { Canvas } from './Canvas';
 import { StatusBar } from './StatusBar';
-import type { Tool, View, PlacedFurniture, CatalogFurniture, Position, RoomDimensions } from '../types';
+import type { Tool, View, PlacedFurniture, CatalogFurniture, Position, Wall } from '../types';
 
 interface MainAreaProps {
     activeTool: Tool;
@@ -13,13 +13,15 @@ interface MainAreaProps {
     selectedFurnitureId: number | null;
     onDrop: (item: CatalogFurniture, position: Position) => void;
     onSelectFurniture: (id: number | null) => void;
+    onUpdateFurniture: (furniture: PlacedFurniture) => void;
     onStartRender: () => void;
     onOpenAIAssistant: () => void;
     onUndo: () => void;
     onRedo: () => void;
     onToggleSidebar: () => void;
     onTogglePropertiesPanel: () => void;
-    roomDimensions: RoomDimensions;
+    walls: Wall[];
+    onAddWall: (start: { x: number, y: number }, end: { x: number, y: number }) => void;
 }
 
 export const MainArea: React.FC<MainAreaProps> = (props) => {
@@ -42,8 +44,11 @@ export const MainArea: React.FC<MainAreaProps> = (props) => {
                     selectedFurnitureId={props.selectedFurnitureId}
                     onDrop={props.onDrop}
                     onSelectFurniture={props.onSelectFurniture}
+                    onUpdateFurniture={props.onUpdateFurniture}
                     is3DView={props.activeView === '3d'}
-                    roomDimensions={props.roomDimensions}
+                    walls={props.walls}
+                    activeTool={props.activeTool}
+                    onAddWall={props.onAddWall}
                 />
 
                 <div className="absolute bottom-8 right-8 flex flex-col gap-4">
@@ -57,7 +62,7 @@ export const MainArea: React.FC<MainAreaProps> = (props) => {
                 
                 <StatusBar 
                     itemCount={props.placedFurniture.length} 
-                    roomDimensions={props.roomDimensions}
+                    wallCount={props.walls.length}
                 />
             </div>
         </div>

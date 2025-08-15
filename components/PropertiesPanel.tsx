@@ -1,5 +1,5 @@
 import React from 'react';
-import type { PlacedFurniture, Dimension, RoomDimensions } from '../types';
+import type { PlacedFurniture, Dimension } from '../types';
 import { COLOR_SWATCHES, MATERIALS } from '../constants';
 
 interface PropertiesPanelProps {
@@ -9,8 +9,6 @@ interface PropertiesPanelProps {
     onSave: () => void;
     isOpen: boolean;
     onClose: () => void;
-    roomDimensions: RoomDimensions;
-    onUpdateRoomDimensions: (newDimensions: RoomDimensions) => void;
 }
 
 const FurnitureProperties: React.FC<{
@@ -83,43 +81,21 @@ const FurnitureProperties: React.FC<{
     );
 };
 
-const RoomProperties: React.FC<{
-    dimensions: RoomDimensions,
-    onUpdate: (dims: RoomDimensions) => void,
-}> = ({ dimensions, onUpdate }) => {
-    
-    const handleChange = (axis: keyof RoomDimensions, value: string) => {
-        const numValue = Number(value);
-        if (numValue > 0) {
-            onUpdate({ ...dimensions, [axis]: numValue });
-        }
-    };
-
+const EmptyStatePanel: React.FC = () => {
     return (
-        <div className="p-5 overflow-y-auto">
-            <h2 className="text-white text-lg font-semibold mb-5">Room Properties</h2>
-            
-            <PropertyGroup label="Dimensions (cm)">
-                <div className="flex gap-2.5">
-                    <input type="number" className="property-input" placeholder="W" value={dimensions.width} onChange={e => handleChange('width', e.target.value)} />
-                    <input type="number" className="property-input" placeholder="D" value={dimensions.depth} onChange={e => handleChange('depth', e.target.value)} />
-                </div>
-            </PropertyGroup>
-             <PropertyGroup label="Wall Height (cm)">
-                <div className="flex gap-2.5">
-                    <input type="number" className="property-input" placeholder="H" value={dimensions.height} onChange={e => handleChange('height', e.target.value)} />
-                </div>
-            </PropertyGroup>
-
-            <div className="mt-8 p-4 bg-white/5 rounded-lg text-sm text-white/70">
-                <p>Select an object in the scene to edit its properties, or drag new items from the left panel.</p>
+        <div className="p-5 overflow-y-auto h-full flex flex-col justify-center">
+             <h2 className="text-white text-lg font-semibold mb-5">Properties</h2>
+             <div className="mt-4 p-4 bg-white/5 rounded-lg text-sm text-white/70">
+                <p>Select an object in the scene to edit its properties.</p>
+                <br/>
+                <p>Switch to 2D view and use the 'Wall' tool (🧱) to design your floor plan.</p>
             </div>
         </div>
-    );
+    )
 }
 
 export const PropertiesPanel: React.FC<PropertiesPanelProps> = (props) => {
-    const { selectedFurniture, onUpdateFurniture, onDuplicate, onSave, isOpen, onClose, roomDimensions, onUpdateRoomDimensions } = props;
+    const { selectedFurniture, onUpdateFurniture, onDuplicate, onSave, isOpen, onClose } = props;
 
     return (
         <>
@@ -132,10 +108,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = (props) => {
                         onSave={onSave}
                     />
                 ) : (
-                    <RoomProperties 
-                        dimensions={roomDimensions}
-                        onUpdate={onUpdateRoomDimensions}
-                    />
+                    <EmptyStatePanel />
                 )}
             </aside>
             {isOpen && <div onClick={onClose} className="fixed inset-0 bg-black/60 z-30 lg:hidden" aria-hidden="true" />}

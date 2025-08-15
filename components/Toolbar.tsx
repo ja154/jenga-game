@@ -47,6 +47,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({ activeTool, onSelectTool, acti
         { id: 'rotate', icon: '🔄', title: 'Rotate' },
         { id: 'scale', icon: '📐', title: 'Scale' },
     ];
+    
+    if (activeView === '2d') {
+        tools.push({ id: 'wall', icon: '🧱', title: 'Draw Wall' });
+    }
 
     const views: { id: View, name: string }[] = [
         { id: '2d', name: '2D' },

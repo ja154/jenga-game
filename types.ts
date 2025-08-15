@@ -1,6 +1,6 @@
 
 export type Tab = 'furniture' | 'materials' | 'lighting';
-export type Tool = 'select' | 'move' | 'rotate' | 'scale';
+export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'wall';
 export type View = '2d' | '3d' | 'vr';
 
 export interface Notification {
@@ -8,10 +8,10 @@ export interface Notification {
     message: string;
 }
 
-export interface RoomDimensions {
-    width: number;
-    depth: number;
-    height: number;
+export interface Wall {
+    id: number;
+    start: { x: number; y: number };
+    end: { x: number; y: number };
 }
 
 export interface CatalogFurniture {
