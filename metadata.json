@@ -1,0 +1,5 @@
+{
+  "name": "HomeSpace3D - Interactive Room Designer",
+  "description": "An interactive 3D room designer application built with React and Tailwind CSS. Users can drag and drop furniture, customize properties, and get AI-powered design suggestions.",
+  "requestFramePermissions": []
+}
